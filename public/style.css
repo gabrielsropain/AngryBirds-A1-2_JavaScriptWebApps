@@ -1,0 +1,19 @@
+#editor {
+    width: 800px;
+    height: 600px;
+    border: 1px solid #000000;
+    position: relative;
+    background-color: #724d8e;
+}
+
+.block {
+    width: 50px;
+    height: 50px;
+    background-color: #543aac;
+    position: absolute;
+    cursor: move;
+}
+
+    .block:hover {
+        opacity: 0.8;
+    }
