@@ -14,32 +14,44 @@ app.use(cors());
 
 let levels = {};
 
-app.get("/level/:id", (req, res) => {
-    const levelId = req.params.id;
-    const filePath = path.join(__dirname, "levels", `${levelId}.json`); //This access the levels folder.
-    fs.readFile(filePath, "utf-8", (err, data) => {
-        if (err) {
-            console.error("Error reading level data", err);
-            return res.status(404).send("Level not found");
-        }
-        res.send(data);
+
+
+try {
+    fs.mkdirSync('levels', { recursive: true });
+    console.log("levels folder created");
+} catch (e) {
+    console.error('Error, the folder wasnt created', e);
+}
+
+
+    app.get("/level/:id", (req, res) => {
+        const levelId = req.params.id;
+        const filePath = path.join(__dirname, "levels", `${levelId}.json`); //This access the levels folder.
+        fs.readFile(filePath, "utf-8", (err, data) => {
+            if (err) {
+                console.error("Error reading level data", err);
+                return res.status(404).send("Level not found");
+            }
+            res.send(data);
+        });
     });
-});
 
-app.post("/level/:id", (req, res) => {
-    const levelId = req.params.id;
-    const filePath = path.join(__dirname, "levels", `${levelId}.json`);
-    const levelData = req.body;
+    app.post("/level/:id", (req, res) => {
+        const levelId = req.params.id;
+        const filePath = path.join(__dirname, "levels", `${levelId}.json`);
+        const levelData = req.body;
 
-    fs.writeFile(filePath, JSON.stringify(levelData), (err) => {
-        if (err) {
-            console.error("Error saving level data", err);
-            return res.status(500).send("Server Error");
-        }
-        res.send("Level saved succesfully");
+        fs.writeFile(filePath, JSON.stringify(levelData), (err) => {
+            if (err) {
+                console.error("Error saving level data", err);
+                return res.status(500).send("Server Error");
+            }
+            res.send("Level saved succesfully");
+        });
     });
-});
 
-app.listen(port, () => {
-    console.log(`Server is running at http://localhost:${port}`);
-});
+
+
+    app.listen(port, () => {
+        console.log(`Server is running at http://localhost:${port}`);
+    });
