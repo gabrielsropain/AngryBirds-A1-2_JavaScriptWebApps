@@ -98,10 +98,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return catapult;
     }
 
-    //TODO : Add Columns
-    //TODO : Ceiling(Triangles)
-    //TODO : Pigs (circle or something)
-    //TODO : Explosives (maybe)
+  
 
     document.getElementById("add-block").addEventListener("click", () => {
         const blockId = `block-${blockCounter++}`;
@@ -287,7 +284,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (res.ok) {
                 const json = await res.json();
-                json.forEach(Printing);
+                editor.innerHTML = "";
+                catapultCounter = 0;
+                json.forEach((item) => {
+                    const el = CreateDecider(item);
+                    setupElement(el, item.type);
+                    if (item.type === "catapult") {
+                        catapultCounter++;
+                    }
+                });
 
             } else {
                 const text = await res.text();
@@ -299,10 +304,46 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     })
 
-    function Printing(item) {
-        console.log(item);
+    function CreateDecider(item) {
+        if (item.type === "block") {
+            let block = createBlock(item.id, item.y, item.x);
+            return block;
+        }
+        else if (item.type === "wall") {
+            let wall = createWall(item.id, item.y, item.x);
+            return wall;
+        }
+        else if (item.type === "ceiling") {
+            let ceiling = createCeiling(item.id, item.y, item.x);
+            return ceiling;
+        }
+        else if (item.type === "enemy") {
+            let enemy = createEnemy(item.id, item.y, item.x);
+            return enemy;
+        }
+        else if (item.type === "catapult"){
+            let catapult = createCatapult(item.id, item.y, item.x);
+            return catapult;
+        }
     }
-    
+
+    function setupElement(el, name) {
+        makeDraggable(el, editor, (event) => { });
+
+        el.addEventListener("click", (event) => {
+            event.stopPropagation();
+        });
+
+        el.addEventListener("contextmenu", (e) => {
+            e.preventDefault();
+            if (confirm(`Delete this ${name}?`)) {
+                el.remove();
+                if (name === "catapult") {
+                    catapultCounter--;
+                }
+            }
+        });
+    }
     function contentSize(el) {
         const cs = getComputedStyle(el); //This gives us the current style of the element in the dome
         return {

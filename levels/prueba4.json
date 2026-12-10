@@ -1,0 +1,1 @@
+[{"id":"block-0","x":594,"y":165,"width":50,"height":50,"type":"block"},{"id":"wall-0","x":379,"y":171,"width":20,"height":100,"type":"wall"},{"id":"ceiling-0","x":41,"y":272,"angle":0,"width":220,"height":50,"type":"ceiling"},{"id":"enemy-0","x":293,"y":81,"radius":20,"type":"enemy"},{"id":"catapult-0","x":207,"y":118,"type":"catapult"}]
