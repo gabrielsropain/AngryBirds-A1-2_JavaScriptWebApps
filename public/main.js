@@ -1,7 +1,12 @@
 document.addEventListener("DOMContentLoaded", () => {
     let blockCounter = 0;
+    let wallCounter = 0;
+    let ceilingCounter = 0;
+    let enemyCounter = 0;
+    let catapultCounter = 0;
     const editor = document.getElementById('editor');
     const levelIdInput = document.getElementById('level-id');
+    const loadIdInput = document.getElementById('load-id');
 
     function px(value) {
         return typeof value === 'number' ? `${value}px` : value; //if its a number we stringyfied, if its not a number we pass it as it is
@@ -56,6 +61,42 @@ document.addEventListener("DOMContentLoaded", () => {
         editor.appendChild(block);
         return block;
     }
+    function createWall(id, x, y) {
+        const wall = document.createElement("div");
+        wall.className = "wall";
+        wall.id = id;
+        wall.style.top = px(x);
+        wall.style.left = px(y);
+        editor.appendChild(wall);
+        return wall;
+    }
+    function createCeiling(id, x, y) {
+        const ceiling = document.createElement("div");
+        ceiling.className = "ceiling";
+        ceiling.id = id;
+        ceiling.style.top = px(x);
+        ceiling.style.left = px(y);
+        editor.appendChild(ceiling);
+        return ceiling;
+    }
+    function createEnemy(id, x, y) {
+        const enemy = document.createElement("div");
+        enemy.className = "enemy";
+        enemy.id = id;
+        enemy.style.top = px(x);
+        enemy.style.left = px(y);
+        editor.appendChild(enemy);
+        return enemy;
+    }
+    function createCatapult(id, x, y) {
+        const catapult = document.createElement("div");
+        catapult.className = "catapult";
+        catapult.id = id;
+        catapult.style.top = px(x);
+        catapult.style.left = px(y);
+        editor.appendChild(catapult);
+        return catapult;
+    }
 
     //TODO : Add Columns
     //TODO : Ceiling(Triangles)
@@ -79,6 +120,80 @@ document.addEventListener("DOMContentLoaded", () => {
         })
     });
 
+
+    document.getElementById("add-wall").addEventListener("click", () => {
+        const wallId = `wall-${wallCounter++}`;
+        const wall = createWall(wallId, "100px", "10px");
+        makeDraggable(wall, editor, (event) => { });
+
+        wall.addEventListener("click", (event) => {
+            event.stopPropagation(); 
+        });
+
+        wall.addEventListener("contextmenu", (e) => {
+            e.preventDefault();
+            if (confirm("Delete this wall?")) {
+                wall.remove();
+            }
+        })
+    });
+
+    document.getElementById("add-ceiling").addEventListener("click", () => {
+        const ceilingId = `ceiling-${ceilingCounter++}`;
+        const ceiling = createCeiling(ceilingId, "100px", "10px");
+        makeDraggable(ceiling, editor, (event) => { });
+
+        ceiling.addEventListener("click", (event) => {
+            event.stopPropagation(); 
+        });
+
+        ceiling.addEventListener("contextmenu", (e) => {
+            e.preventDefault();
+            if (confirm("Delete this ceiling?")) {
+                ceiling.remove();
+            }
+        })
+    });
+    document.getElementById("add-enemy").addEventListener("click", () => {
+        const enemyId = `enemy-${enemyCounter++}`;
+        const enemy = createEnemy(enemyId, "100px", "10px");
+        makeDraggable(enemy, editor, (event) => { });
+
+        enemy.addEventListener("click", (event) => {
+            event.stopPropagation(); 
+        });
+
+        enemy.addEventListener("contextmenu", (e) => {
+            e.preventDefault();
+            if (confirm("Delete this enemy?")) {
+                enemy.remove();
+            }
+        })
+    });
+    document.getElementById("add-catapult").addEventListener("click", () => {
+        if (catapultCounter === 0) {
+            const catapultId = `catapult-${catapultCounter++}`;
+            const catapult = createCatapult(catapultId, "100px", "10px");
+            makeDraggable(catapult, editor, (event) => { });
+            catapult.addEventListener("click", (event) => {
+                event.stopPropagation();
+            });
+
+            catapult.addEventListener("contextmenu", (e) => {
+                e.preventDefault();
+                if (confirm("Delete this catapult?")) {
+                    catapult.remove();
+                    catapultCounter--;
+                }
+            })
+        } else {
+            alert("There can only be one Catapult")
+        }
+
+    });
+
+    
+
     document.getElementById("save-level").addEventListener("click", async () => { //Promises
         const levelId = levelIdInput.value.trim();
 
@@ -86,16 +201,52 @@ document.addEventListener("DOMContentLoaded", () => {
             alert("Please enter a Level ID to save. ");
             return;
         }
-        const levelData = Array.from(document.querySelectorAll(".block"), (b) => { //You get any type of selector such as an id, class or whatever but you have to specified
+        const levelData = Array.from(document.querySelectorAll(".block, .wall, .ceiling, .enemy, .catapult"), (b) => { //You get any type of selector such as an id, class or whatever but you have to specified
             const { width, height } = contentSize(b);
-            return {
-                id: b.id,
-                x: b.offsetLeft,
-                y: b.offsetTop,
-                width,
-                height,
-                type: "block"
-            };
+            if (b.classList.contains("block")) {
+                return {
+                    id: b.id,
+                    x: b.offsetLeft,
+                    y: b.offsetTop,
+                    width,
+                    height,
+                    type: "block"
+                };
+            } else if (b.classList.contains("wall")) {
+                return {
+                    id: b.id,
+                    x: b.offsetLeft,
+                    y: b.offsetTop,
+                    width,
+                    height,
+                    type: "wall"
+                };
+            } else if (b.classList.contains("ceiling")) {
+                return {
+                    id: b.id,
+                    x: b.offsetLeft,
+                    y: b.offsetTop,
+                    angle: 0,
+                    width,
+                    height,
+                    type: "ceiling"
+                };
+            } else if (b.classList.contains("enemy")) {
+                return {
+                    id: b.id,
+                    x: b.offsetLeft,
+                    y: b.offsetTop,
+                    radius : width/2,
+                    type: "enemy"
+                };
+            } else if (b.classList.contains("catapult")) {
+                return {
+                    id: b.id,
+                    x: b.offsetLeft,
+                    y: b.offsetTop,
+                    type: "catapult"
+                };
+            }
         });
 
         if (levelData.length == 0) {
@@ -123,6 +274,35 @@ document.addEventListener("DOMContentLoaded", () => {
         // TODO: Do what Xiao said. Return data from server, not just message.
     });
 
+    document.getElementById("load-level").addEventListener("click", async () => {
+        const loadId = loadIdInput.value;
+
+        if (!loadId) {
+            alert("This level id doesn't exist");
+            return;
+        }
+
+        try {
+            const res = await fetch('/level/' + encodeURIComponent(loadId))
+
+            if (res.ok) {
+                const json = await res.json();
+                json.forEach(Printing);
+
+            } else {
+                const text = await res.text();
+                alert("Error loading level: " + text);
+            }
+            
+        } catch (err) {
+            alert("Error loading level: " + err.message);
+        }
+    })
+
+    function Printing(item) {
+        console.log(item);
+    }
+    
     function contentSize(el) {
         const cs = getComputedStyle(el); //This gives us the current style of the element in the dome
         return {
