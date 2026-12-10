@@ -24,10 +24,18 @@ try {
 }
 
 
+let regex = /^[a-z0-9_-]{1,15}$/;
+
+
     app.get("/level/:id", (req, res) => {
+        if (!regex.test(req.params.id)) {
+            console.error("Error, this id is not using a valid syntax");
+            return res.status(400).send("Invalid syntax");
+        }
         const levelId = req.params.id;
         const filePath = path.join(__dirname, "levels", `${levelId}.json`); //This access the levels folder.
         fs.readFile(filePath, "utf-8", (err, data) => {
+            
             if (err) {
                 console.error("Error reading level data", err);
                 return res.status(404).send("Level not found");
@@ -37,6 +45,10 @@ try {
     });
 
     app.post("/level/:id", (req, res) => {
+        if (!regex.test(req.params.id)) {
+            console.error("Error, this id is not using a valid syntax");
+            return res.status(400).send("Invalid syntax");
+        }
         const levelId = req.params.id;
         const filePath = path.join(__dirname, "levels", `${levelId}.json`);
         const levelData = req.body;
