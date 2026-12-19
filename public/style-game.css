@@ -1,0 +1,32 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(#87ceeb, #e0f7fa);
+}
+
+header{
+
+    background: #ff8a65;
+    color: white;
+    text-align: center;
+    padding: 12px;
+}
+
+footer {
+    background: #ff8a65;
+    color: white;
+    text-align: center;
+    padding: 12px;
+}
+
+    header h1 {
+        margin: 0;
+    }
+
+    footer p {
+        margin: 0;
+    }
+
+canvas {
+    display: block;
+}
